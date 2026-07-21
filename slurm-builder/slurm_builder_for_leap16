@@ -1,0 +1,61 @@
+FROM opensuse/leap:16.0
+
+RUN zypper update -y
+
+## essentials for building slurm
+RUN zypper install -y git gcc autoconf make libtool flex bison
+RUN zypper install -y libyaml-0-2 libyaml-devel
+
+RUN zypper install -y systemd
+
+## for GSS keyring backend requires
+RUN zypper install -y keyutils libkeyutils1 keyutils-devel
+
+## needed by rpmbuild for basic slurm
+#RUN zypper install -y llhttp-devel
+RUN zypper install -y http-parser-devel ## this hasn't been developed in years...
+RUN zypper install -y pam-devel pkgconfig
+RUN zypper install -y mariadb libmariadbd-devel
+RUN zypper install -y munge munge-devel
+RUN zypper install -y libjson-c5 libjson-c-devel
+RUN zypper install -y readline-devel libcurl-devel lua54-devel
+
+RUN zypper install -y python3
+
+RUN zypper install -y pmix pmix-devel pmix-headers
+
+RUN zypper install -y librdkafka1 librdkafka-devel
+
+RUN zypper install -y freeipmi freeipmi-devel
+
+RUN zypper install -y perl
+
+RUN zypper install -y hwloc hwloc-devel
+
+RUN zypper install -y bash-completion bash-completion-devel
+
+RUN zypper install -y librpmbuild10 rpm-build
+
+RUN zypper install -y libnuma1 libnuma-devel numactl
+
+WORKDIR /build
+
+#RUN rpmbuild -ta slurm-25.11.7.tar.bz2 --with slurmrestd > out.log 2&>1
+
+## environment variable for passing parameters
+ENV BuilderOptions=""
+
+## for debugging, set entrypoint to bash for use set to ./build.bash
+#ENTRYPOINT bash
+ENTRYPOINT ./build.bash $BuilderOptions
+
+## Build with:
+## docker build . -f slurm_builder_for_leap16 -t slurm_builder_for_leap16
+##
+## debug with
+## docker run -it  --volume ./build:/build  slurm_builder_for_leap16
+##
+## run with
+## docker run  --volume ./build:/build  slurm_builder_for_leap16
+## docker run  --volume ./build:/build  -e BuilderOptions="slurm-26.05.1" slurm_builder_for_leap16
+##

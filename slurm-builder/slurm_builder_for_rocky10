@@ -1,0 +1,54 @@
+FROM rockylinux/rockylinux:10.0
+
+RUN dnf update -y
+RUN dnf install -y dnf-plugins-core # special need for docker
+
+## for the kernel packages
+RUN yum -y groupinstall "Development Tools"
+RUN dnf config-manager --set-enabled crb
+
+## essentials for building slurm
+RUN dnf install -y git gcc autoconf make libtool flex bison libcurl-devel
+RUN dnf install -y libyaml libyaml-devel
+# libmount-devel
+RUN dnf install -y freeipmi freeipmi-devel
+RUN dnf install -y systemd
+
+## for GSS keyring backend requires
+RUN dnf install -y keyutils keyutils-libs keyutils-libs-devel
+
+## needed by rpmbuild for basic slurm
+RUN dnf install -y llhttp-devel mariadb-devel munge-devel munge-libs pam-devel pkgconfig readline-devel json-c json-c-devel
+RUN dnf install -y perl perl-devel
+
+RUN dnf install -y bash-completion
+
+RUN dnf install -y lua lua-devel
+
+RUN dnf install -y hwloc hwloc-devel
+
+RUN dnf install -y librdkafka librdkafka-devel
+
+## for sview - wasn't accepted by the script, neither gtk3 nor gtk4
+#RUN dnf install -y gtk3 gtk3-devel
+#RUN dnf install -y gtk4 gtk4-devel
+
+WORKDIR /build
+
+## environment variable for passing parameters
+ENV BuilderOptions=""
+
+## for debugging, set entrypoint to bash for use set to ./build.bash
+#ENTRYPOINT bash
+ENTRYPOINT ./build.bash $BuilderOptions
+
+## Build with:
+## docker build . -f slurm_builder_for_rocky10 -t slurm_builder_for_rocky10
+##
+## debug with
+## docker run -it  --volume ./build:/build  slurm_builder_for_rocky10
+##
+## run with
+## docker run  --volume ./build:/build  slurm_builder_for_rocky10
+## docker run  --volume ./build:/build  -e BuilderOptions="slurm-26.05.0" slurm_builder_for_rocky10
+##
